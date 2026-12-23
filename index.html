@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日子 · 重要的日子，一个都别错过</title>
+<meta name="description" content="日子：倒数日、正数日、农历生日、日历黄历与待办，装进一个轻巧的安卓 APP。数据只存本地，不用账号。">
+<style>
+:root{
+  --bg:#f7f6f3; --ink:#2b2b2e; --muted:#7a7a80; --orange:#f2762e; --orange-soft:#fdeee3;
+  --line:rgba(43,43,46,.08); --glass:rgba(255,255,255,.62); --blue:#3b7dd8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none;z-index:0}
+.orb.a{width:420px;height:420px;background:#ffd9bd;top:-140px;right:-100px}
+.orb.b{width:360px;height:360px;background:#cdeeda;bottom:10%;left:-160px}
+.orb.c{width:300px;height:300px;background:#cfe2fb;top:55%;right:-140px}
+main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 22px}
+header{display:flex;align-items:center;gap:12px;padding:26px 0}
+.logo{width:44px;height:44px;border-radius:13px;background:#fff8ef;border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 6px 18px rgba(43,43,46,.07)}
+.logo svg{width:26px;height:26px;color:#3a3a3e}
+header b{font-size:19px;letter-spacing:.06em}
+header span{color:var(--muted);font-size:13px}
+header a{margin-left:auto;color:var(--ink);text-decoration:none;font-size:14px;padding:9px 18px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(43,43,46,.06)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:44px 0 70px}
+.eyebrow{color:var(--orange);font-weight:600;font-size:14px;letter-spacing:.18em}
+h1{font-size:clamp(38px,6vw,60px);line-height:1.18;letter-spacing:.01em;margin:14px 0 18px}
+h1 em{font-style:normal;color:var(--orange)}
+.lede{color:#55555b;font-size:17px;max-width:30em}
+.cta{display:flex;gap:14px;align-items:center;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;background:var(--orange);color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:15px 30px;border-radius:999px;box-shadow:0 12px 26px rgba(242,118,46,.35),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .25s cubic-bezier(.34,1.8,.4,1)}
+.btn:hover{transform:translateY(-2px) scale(1.02)}
+.btn:active{transform:scale(.96)}
+.cta small{color:var(--muted);font-size:13px}
+.badges{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.badges span{font-size:12.5px;color:#55555b;background:var(--glass);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.85);padding:6px 13px;border-radius:999px}
+/* phone mockup */
+.phone{width:min(330px,88vw);margin:0 auto;background:#fdfcf9;border-radius:44px;padding:14px 14px 18px;box-shadow:0 30px 70px rgba(43,43,46,.16),inset 0 0 0 1px rgba(43,43,46,.06);position:relative}
+.phone:before{content:"";position:absolute;inset:0;border-radius:44px;background:linear-gradient(115deg,rgba(255,255,255,.55),transparent 42%);pointer-events:none}
+.p-top{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 12px}
+.p-top .round{width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(43,43,46,.08);display:grid;place-items:center;color:#55555b;font-size:16px}
+.p-top b{font-size:15.5px}
+.week,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.week span{font-size:11.5px;color:var(--muted);padding:4px 0}
+.week span:first-child,.week span:last-child{color:var(--orange)}
+.cell{padding:5px 0 4px;border-radius:12px;min-height:52px}
+.cell .d{font-size:15px;font-weight:600;line-height:1.25}
+.cell .l{font-size:9.5px;color:#a3a3a8;line-height:1.3}
+.cell .l.f{color:var(--orange)} .cell .l.t{color:var(--blue)}
+.cell.dim .d{color:#c9c9cd}
+.cell.today{background:#2b2b2e;border-radius:16px}
+.cell.today .d,.cell.today .l{color:#fff}
+.cell.sel .d{color:var(--blue)}
+.cell.sel:after{content:"";display:block;width:14px;height:3px;border-radius:2px;background:var(--blue);margin:2px auto 0}
+.chip{display:block;font-size:8.5px;line-height:1.5;border-radius:5px;margin:2px 2px 0;padding:0 3px;white-space:nowrap;overflow:hidden}
+.chip.o{background:var(--orange-soft);color:#c75a1d}.chip.b{background:#e6effa;color:#2f66ad}.chip.g{background:#e8f6ec;color:#2e7d46}
+.detail{margin-top:12px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:20px;padding:13px 15px;box-shadow:0 8px 22px rgba(43,43,46,.07)}
+.detail .row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13.5px}
+.detail .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.detail .row small{margin-left:auto;color:var(--muted);font-size:12px}
+.nav{margin:14px auto 0;width:78%;display:flex;background:rgba(255,255,255,.72);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:5px;box-shadow:0 12px 28px rgba(43,43,46,.13)}
+.nav span{flex:1;text-align:center;font-size:13px;padding:8px 0;border-radius:999px;color:#55555b}
+.nav span.on{background:#2b2b2e;color:#fff;font-weight:600}
+section{padding:56px 0}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:.01em;margin-bottom:10px}
+.sub{color:var(--muted);max-width:36em;margin-bottom:34px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.feat{background:var(--glass);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:24px;box-shadow:0 10px 26px rgba(43,43,46,.06);transition:transform .3s cubic-bezier(.34,1.6,.4,1)}
+.feat:hover{transform:translateY(-4px)}
+.feat .ic{width:42px;height:42px;border-radius:13px;background:var(--orange-soft);display:grid;place-items:center;margin-bottom:14px}
+.feat .ic svg{width:22px;height:22px;color:var(--orange)}
+.feat h3{font-size:17px;margin-bottom:6px}
+.feat p{color:#55555b;font-size:14.5px}
+.feat .big{font-size:34px;font-weight:700;color:var(--orange);line-height:1.2}
+.show{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+.card{background:var(--glass);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:30px;box-shadow:0 14px 34px rgba(43,43,46,.07)}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{color:#55555b;font-size:15px}
+.count{display:flex;align-items:baseline;gap:10px;margin:20px 0 4px}
+.count b{font-size:74px;line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
+.count span{color:var(--muted)}
+.todo{margin-top:18px;display:grid;gap:10px}
+.todo div{display:flex;gap:11px;align-items:center;background:rgba(255,255,255,.75);border-radius:15px;padding:12px 15px;font-size:14.5px}
+.todo .box{width:20px;height:20px;border-radius:50%;border:2px solid #d8d8dc;flex:none}
+.todo .done{color:#a3a3a8;text-decoration:line-through}
+.todo .done .box{background:var(--orange);border-color:var(--orange);display:grid;place-items:center;color:#fff;font-size:11px;text-decoration:none}
+.todo small{margin-left:auto;color:var(--orange);font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+.step{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:24px}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2b2b2e;color:#fff;font-weight:700;margin-bottom:14px}
+.step h3{font-size:16.5px;margin-bottom:6px}.step p{color:#55555b;font-size:14.5px}
+.faq{display:grid;gap:12px;max-width:760px}
+details{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:18px;padding:17px 21px}
+summary{font-weight:600;cursor:pointer}
+details p{color:#55555b;font-size:14.5px;margin-top:8px}
+.video-slot{border:1.5px dashed rgba(43,43,46,.18);border-radius:28px;padding:44px 24px;text-align:center;color:var(--muted);background:rgba(255,255,255,.4)}
+footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--muted);font-size:13px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--muted)}
+@media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:18px}.show{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+<main>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18" stroke="#f2762e"/><circle cx="12" cy="14.5" r="1.6" fill="#f2762e" stroke="none"/></svg></div>
+  <div><b>日子</b> <span>倒数日 · 正数日 · 日历</span></div>
+  <a href="https://github.com/qyszm123/rizi/releases/latest/download/rizi.apk">下载 APP</a>
+</header>
+
+<div class="hero">
+  <div>
+    <p class="eyebrow">倒数日 / 正数日 / 农历生日</p>
+    <h1>重要的日子，<br>一个都<em>别错过</em>。</h1>
+    <p class="lede">考试还有几天、坚持一件事第几天、妈妈的农历生日是哪天——「日子」把它们都记在一处。配上带农历和黄历的日历、随手记的待办，还有液态玻璃的轻盈手感。</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/qyszm123/rizi/releases/latest/download/rizi.apk">⬇ 下载安卓版</a>
+      <small>v1.7 · 约 93KB · 安卓 7.0+</small>
+    </div>
+    <div class="badges"><span>不用账号</span><span>数据只存本地</span><span>无广告</span><span>农历 1900–2099</span></div>
+  </div>
+
+  <div class="phone" aria-label="应用界面示意">
+    <div class="p-top"><span class="round">‹</span><b>2026年12月 第52周</b><span class="round">›</span></div>
+    <div class="week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+    <div class="grid" id="cal"></div>
+    <div class="detail">
+      <div class="row"><span class="dot" style="background:#f2762e"></span>圣诞节<small>还有 2 天</small></div>
+      <div class="row"><span class="dot" style="background:#3b7dd8"></span>妈妈生日 · 农历<small>下次 1月28日</small></div>
+      <div class="row"><span class="dot" style="background:#3fae62"></span>坚持跑步<small>第 100 天</small></div>
+    </div>
+    <div class="nav"><span>日子</span><span class="on">日历</span><span>待办</span></div>
+  </div>
+</div>
+
+<section>
+  <h2>它能记什么</h2>
+  <p class="sub">四种日子，一本日历，一张待办清单。每个事件还能配上自己的照片，点开有详情页。</p>
+  <div class="feats">
+    <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 7.172V2"/></svg></div>
+      <h3>倒数日</h3><p>考试、假期、见面的日子，还有几天大数字一眼看到。就是今天、明天、已过多久，都说得清清楚楚。</p></div>
+    <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></div>
+      <h3>正数日</h3><p>从某天开始第几天了：坚持背单词、跑步、养一盆花。开始当天就是第 1 天，陪你一天天数下去。</p></div>
+    <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/></svg></div>
+      <h3>生日 · 公历 / 农历</h3><p>农历生日每年按农历过，自动算下一次是哪天、还有几天、满几岁。闰月生日、三十碰上小月，都替你想好了。</p></div>
+    <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v3M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></div>
+      <h3>日历 + 黄历</h3><p>每格带农历小字，节日橙色、节气蓝色，有事的日子叠彩色标签。左右滑翻月，点哪天看哪天。</p></div>
+    <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg></div>
+      <h3>待办</h3><p>随手记、勾掉它。可选日期，过期变红提醒，今天和明天橙色标注。全部完成有小庆祝。</p></div>
+    <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+      <h3>自定义照片</h3><p>每个事件配一张自己的照片，整图完整显示、绝不裁切。详情页里生肖、星座、满几岁一应俱全。</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="show">
+    <div class="card">
+      <h3>大数字，看得清</h3>
+      <p>最重要的日子置顶放大，打开 APP 第一眼就是它。液态玻璃卡片、果冻般的按压回弹、数字滚动计数——好看，也好摸。</p>
+      <div class="count"><b id="num">0</b><span>天 · 距离春节<br>2027年2月6日 · 正月初一</span></div>
+    </div>
+    <div class="card">
+      <h3>待办，勾掉它</h3>
+      <p>和日子放在一起，不用再开第二个 APP。</p>
+      <div class="todo">
+        <div class="done"><span class="box">✓</span>背 30 个单词</div>
+        <div><span class="box"></span>给妈妈挑生日礼物<small>明天</small></div>
+        <div><span class="box"></span>整理书桌</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>宣传片</h2>
+  <p class="sub">一分钟看完「日子」长什么样。</p>
+  <div class="video-slot">宣传片制作中，敬请期待 🎬</div>
+</section>
+
+<section>
+  <h2>安装</h2>
+  <p class="sub">安卓手机，三步装好。整个 APP 只有约 93KB，比一张照片还小。</p>
+  <div class="steps">
+    <div class="step"><h3>下载 APK</h3><p>点上面的下载按钮，拿到 rizi.apk。</p></div>
+    <div class="step"><h3>允许安装</h3><p>打开文件时，系统若提示「未知来源」，允许这一次安装即可。</p></div>
+    <div class="step"><h3>开始记日子</h3><p>打开「日子」，点 + 添加你的第一个倒数日。不用注册，不用登录。</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>常见问题</h2>
+  <div class="faq">
+    <details><summary>我的数据存在哪里？</summary><p>只存在你手机本地。没有账号、没有服务器、不用联网，卸载即删除。</p></details>
+    <details><summary>农历生日是怎么算的？</summary><p>用经典农历历表算法（1900–2099 年），和官方历表一致。闰月生日有闰月按闰月过、没有按同名正月过；生日是三十而那个月只有廿九时按廿九过，卡片上都会提示。</p></details>
+    <details><summary>天数怎么数？</summary><p>倒数日：明天 = 还有 1 天，今天 = 就是今天。正数日：开始当天 = 第 1 天。</p></details>
+    <details><summary>更新版本会丢数据吗？</summary><p>不会。新版覆盖安装即可，已存的日子、待办和照片都保留。</p></details>
+  </div>
+</section>
+
+<footer>
+  <span>日子 v1.7 · 安卓</span>
+  <span>图标来自 <a href="https://lucide.dev">Lucide</a>（ISC License，部分源自 Feather，MIT）</span>
+  <a href="https://github.com/qyszm123/rizi">GitHub</a>
+  <a href="https://github.com/qyszm123/rizi/releases/latest/download/rizi.apk">下载 rizi.apk</a>
+</footer>
+</main>
+<script>
+// 2026年12月日历示意（农历：12月9日=冬月初一）
+const lunar=["十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","冬月","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七"];
+const special={7:["大雪","t"],21:["冬至","t"],24:["平安夜","f"],25:["圣诞节","f"]};
+const chips={25:'<span class="chip o">圣诞节</span>',27:'<span class="chip b">妈妈生日</span>',31:'<span class="chip g">跨年</span>'};
+let html="";
+for(let i=0;i<2;i++) html+='<div class="cell dim"><div class="d">'+(29+i)+'</div><div class="l">初十</div></div>';
+for(let d=1;d<=31;d++){
+  const sp=special[d];
+  const cls=d===23?"cell today":(d===25?"cell sel":"cell");
+  html+='<div class="'+cls+'"><div class="d">'+d+'</div><div class="l '+(sp?sp[1]:"")+'">'+(sp?sp[0]:lunar[d-1])+'</div>'+(chips[d]||"")+'</div>';
+}
+document.getElementById("cal").innerHTML=html;
+// 距离2027春节天数滚动
+const target=new Date(2027,1,6),now=new Date();now.setHours(0,0,0,0);
+const days=Math.max(0,Math.round((target-now)/864e5)),el=document.getElementById("num");
+let start=null;function tick(t){if(!start)start=t;const p=Math.min(1,(t-start)/1100);el.textContent=Math.round(days*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)}
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){requestAnimationFrame(tick);o.disconnect()}}).observe(el);
+</script>
+</body>
+</html>
